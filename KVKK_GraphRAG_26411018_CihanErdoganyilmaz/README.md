@@ -11,7 +11,7 @@
 
 - **Course Repository:** https://github.com/turhansultan/INF528
 - **Forked GitHub Repository:** https://github.com/icgcihan/INF528 (Project folder: `KVKK_GraphRAG_26411018_CihanErdoganyilmaz/`)
-- **Pull Request Link:** *(Will be updated with exact PR URL immediately after opening PR)*
+- **Pull Request Link:** https://github.com/turhansultan/INF528/pull/6
 
 ---
 
