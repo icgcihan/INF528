@@ -74,20 +74,21 @@ Building directly on Assignment #4 (*Turkish Personal Data Protection Law — La
 ├── scripts/
 │   ├── run_kg_setup.py                    # End-to-end LPG + RDFS + Chained Inference builder & validator
 │   ├── build_graph_export.py              # Compiles standalone cypher/graph_export.cypher
-│   ├── generate_figures.py                # Generates 300-DPI figures for report & slides
-│   └── package_deliverables.py            # Builds Moodle ZIP & scans for leaked secrets
+│   └── generate_figures.py                # Generates 300-DPI figures for report & slides
 ├── report/
 │   ├── figures/                           # 4 high-DPI benchmark & architecture figures
-│   ├── build_report.py                    # Generates 4-5 page A4 PDF report + Appendices
 │   └── INF528_FinalProject_Report.pdf     # Final Project Report (4-page main body + Refs, AI-use, Appendices)
 └── presentation/
-    ├── build_presentation.py              # Generates 15-slide 16:9 deck & converts to PDF
-    └── INF528_FinalProject_Presentation.pdf # Final Presentation Slides in PDF format
+    └── INF528_FinalProject_Presentation.pdf # Final Presentation Slides (15 slides, PDF format)
 ```
 
 ---
 
 ## How to Run
+
+### Prerequisites
+- **Python 3.10+** and a running **Neo4j 5+ / 2026** instance (Neo4j Desktop, Docker, or Neo4j AuraDB Free).
+- A **Google Gemini API key** (`GEMINI_API_KEY`) for the Text2Cypher chatbot and evaluation scripts.
 
 ### 1. Environment Setup
 ```bash
@@ -95,10 +96,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your Neo4j URI/credentials (database: kvkkfinal) and GEMINI_API_KEY
 ```
+Edit `.env` with your credentials:
+- `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`
+- `NEO4J_DATABASE`: use `kvkkfinal` on Neo4j Desktop/Enterprise (auto-created by `run_kg_setup.py`), or set `NEO4J_DATABASE=neo4j` on **Neo4j AuraDB Free / Community Edition** (single-database deployments).
+- `GEMINI_API_KEY` and `GEMINI_MODEL` (evaluated with `gemini-4-hydrogen`; compatible with any Gemini model supported by `google-genai`, e.g., `gemini-2.5-flash`).
 
-### 2. Build Scaled KG, Load RDFS Ontology, Run Chained Inference & Wikidata Enrichment
+### 2. Populate Neo4j Knowledge Graph (Choose Option A or Option B)
+- **Option A — One-Step Standalone Cypher Import (Fastest, Works Offline):**
+  Execute `cypher/graph_export.cypher` directly in Neo4j Browser, AuraDB Query, or `cypher-shell` (all 298 statements verified with Cypher 25 `EXPLAIN`, 0 errors). This builds the 105-node LPG, 40-class RDFS ontology, `INSTANCE_OF` links, 8 chained inference rules (145 `inferred: true` edges), Wikidata enrichment, and 22 Range Indexes in one pass.
+- **Option B — Full Python Pipeline (Live `rdflib-neo4j` + Live Wikidata SPARQL):**
 ```bash
 # Tasks 1 & 2: Build 105-node LPG, load 40-class RDFS ontology via rdflib-neo4j, run 8 chained rules & validate
 python scripts/run_kg_setup.py
@@ -106,7 +113,7 @@ python scripts/run_kg_setup.py
 # Task 6: Live Wikidata SPARQL enrichment (15 QIDs, >=2 properties/rels each, source: "wikidata")
 python wikidata/enrich_wikidata.py
 
-# Compile standalone cypher/graph_export.cypher (LPG + RDFS + Inference + Wikidata + Range Indexes)
+# Optional: Re-compile standalone cypher/graph_export.cypher
 python scripts/build_graph_export.py
 ```
 
